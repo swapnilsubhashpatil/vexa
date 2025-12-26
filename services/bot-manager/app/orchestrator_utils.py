@@ -232,10 +232,20 @@ async def start_bot_container(
 
     logger.info(f"Passing WHISPER_LIVE_URL to bot: {whisper_live_url_for_bot}")
 
+    # Get Remote Transcriber URL and API Key from environment
+    remote_transcriber_url = os.getenv('REMOTE_TRANSCRIBER_URL', 'http://transcription-lb-cpu:80/v1/audio/transcriptions')
+    remote_transcriber_api_key = os.getenv('REMOTE_TRANSCRIBER_API_KEY', os.getenv('TRANSCRIBER_API_KEY', ''))
+    logger.info(f"Passing REMOTE_TRANSCRIBER_URL to bot: {remote_transcriber_url}")
+    logger.info(f"Passing REMOTE_TRANSCRIBER_API_KEY to bot: {'***' if remote_transcriber_api_key else 'NOT SET'}")
+
     # These are the environment variables passed to the Node.js process  of the vexa-bot started by your entrypoint.sh.
     environment = [
         f"BOT_CONFIG={bot_config_json}",
         f"WHISPER_LIVE_URL={whisper_live_url_for_bot}", # Use the URL from bot-manager's env
+        f"REMOTE_TRANSCRIBER_URL={remote_transcriber_url}",
+        f"TRANSCRIBER_URL={remote_transcriber_url}",
+        f"REMOTE_TRANSCRIBER_API_KEY={remote_transcriber_api_key}",
+        f"TRANSCRIBER_API_KEY={remote_transcriber_api_key}",
         f"LOG_LEVEL={os.getenv('LOG_LEVEL', 'INFO').upper()}",
     ]
 

@@ -44,6 +44,10 @@ BOT_WORKING_DIR = os.getenv("BOT_WORKING_DIR", "/app/vexa-bot")
 # WhisperLive URL (direct connection, no Traefik in Lite mode)
 WHISPER_LIVE_URL = os.getenv("WHISPER_LIVE_URL", "ws://localhost:9090")
 
+# Remote Transcriber URL for HTTP API
+REMOTE_TRANSCRIBER_URL = os.getenv("REMOTE_TRANSCRIBER_URL", "http://transcription-lb-cpu:80/v1/audio/transcriptions")
+REMOTE_TRANSCRIBER_API_KEY = os.getenv("REMOTE_TRANSCRIBER_API_KEY", os.getenv("TRANSCRIBER_API_KEY", ""))
+
 # Redis URL from environment
 REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 
@@ -240,6 +244,10 @@ async def start_bot_container(
     env = os.environ.copy()
     env["BOT_CONFIG"] = json.dumps(bot_config)
     env["WHISPER_LIVE_URL"] = WHISPER_LIVE_URL
+    env["REMOTE_TRANSCRIBER_URL"] = REMOTE_TRANSCRIBER_URL
+    env["TRANSCRIBER_URL"] = REMOTE_TRANSCRIBER_URL
+    env["REMOTE_TRANSCRIBER_API_KEY"] = REMOTE_TRANSCRIBER_API_KEY
+    env["TRANSCRIBER_API_KEY"] = REMOTE_TRANSCRIBER_API_KEY
     env["DISPLAY"] = DISPLAY
     env["LOG_LEVEL"] = os.getenv("LOG_LEVEL", "INFO")
     # Ensure Node.js can find modules
