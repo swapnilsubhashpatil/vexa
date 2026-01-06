@@ -65,7 +65,7 @@ services:
       - DB_SSL_MODE=${DB_SSL_MODE:-disable}
       - DOCKER_HOST=unix://var/run/docker.sock
       - DEVICE_TYPE=${DEVICE_TYPE}
-      - WHISPER_LIVE_URL=ws://whisperlive-remote:9090/ws  # Direct connection to whisperlive-remote
+      - WHISPER_LIVE_URL=ws://whisperlive-remote:9090/ws # Direct connection to whisperlive-remote
       - ADMIN_TOKEN=${ADMIN_API_TOKEN}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
@@ -270,5 +270,5 @@ networks:
   vexa_default:
     driver: bridge
   vexa-network:
-    external: true
+    driver: bridge
     name: vexa-network

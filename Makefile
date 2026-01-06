@@ -554,7 +554,7 @@ down-transcription-service: check_docker
 	@cd services/transcription-service && docker compose down 2>/dev/null || true
 
 # Start services in detached mode
-up: check_docker up-transcription-service
+up: check_docker
 	@echo "---> Starting Docker Compose services..."
 	@REMOTE_DB=$$(grep -E '^[[:space:]]*REMOTE_DB=' .env 2>/dev/null | cut -d= -f2- | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$$//' | tr '[:upper:]' '[:lower:]' || echo "false"); \
 	COMPOSE_FILES="-f docker-compose.yml"; \
@@ -593,7 +593,8 @@ up: check_docker up-transcription-service
 			echo "WARNING: postgres container is NOT running but REMOTE_DB=false. This should not happen."; \
 			exit 1; \
 		fi; \
-	fi
+	fi; \
+	$(MAKE) up-transcription-service
 
 # Stop services
 down: check_docker down-transcription-service
