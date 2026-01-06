@@ -47,7 +47,6 @@ check_docker:
 # Ensure transcription-service/.env exists with API_TOKEN
 setup-transcription-service-env:
 	@echo "---> Ensuring transcription-service/.env exists..."
-	@echo "{\"sessionId\":\"debug-session\",\"runId\":\"run1\",\"hypothesisId\":\"A\",\"location\":\"Makefile:48\",\"message\":\"setup-transcription-service-env started\",\"data\":{},\"timestamp\":$$(date +%s000)}" >> /home/dima/dev/.cursor/debug.log
 	@if [ ! -f services/transcription-service/.env ]; then \
 		if [ -f services/transcription-service/.env.example ]; then \
 			cp services/transcription-service/.env.example services/transcription-service/.env; \
@@ -59,7 +58,6 @@ setup-transcription-service-env:
 		fi; \
 	fi; \
 	TRANSCRIPTION_API_TOKEN=$$(grep -E '^[[:space:]]*API_TOKEN=' services/transcription-service/.env 2>/dev/null | cut -d= -f2- | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$$//' || echo ""); \
-	echo "{\"sessionId\":\"debug-session\",\"runId\":\"run1\",\"hypothesisId\":\"A\",\"location\":\"Makefile:59\",\"message\":\"Read API_TOKEN from transcription-service/.env\",\"data\":{\"token_found\":$$([ -n \"$$TRANSCRIPTION_API_TOKEN\" ] && echo true || echo false),\"token_len\":$$(echo -n \"$$TRANSCRIPTION_API_TOKEN\" | wc -c),\"is_placeholder\":$$([ \"$$TRANSCRIPTION_API_TOKEN\" = \"your_secure_token_here\" ] && echo true || echo false)},\"timestamp\":$$(date +%s000)}" >> /home/dima/dev/.cursor/debug.log; \
 	if [ -z "$$TRANSCRIPTION_API_TOKEN" ] || [ "$$TRANSCRIPTION_API_TOKEN" = "your_secure_token_here" ]; then \
 		echo "---> Generating secure API_TOKEN for transcription-service..."; \
 		NEW_TOKEN=$$(openssl rand -hex 16); \
@@ -69,7 +67,6 @@ setup-transcription-service-env:
 		else \
 			echo "API_TOKEN=$$NEW_TOKEN" >> services/transcription-service/.env; \
 		fi; \
-		echo "{\"sessionId\":\"debug-session\",\"runId\":\"run1\",\"hypothesisId\":\"A\",\"location\":\"Makefile:68\",\"message\":\"Generated new API_TOKEN\",\"data\":{\"token_len\":$$(echo -n \"$$NEW_TOKEN\" | wc -c)},\"timestamp\":$$(date +%s000)}" >> /home/dima/dev/.cursor/debug.log; \
 		echo "*** Generated and set API_TOKEN in services/transcription-service/.env ***"; \
 	fi; \
 	MAKE_TARGET=$${TARGET:-cpu}; \
@@ -122,21 +119,14 @@ endif
 		fi; \
 		cp env-example.cpu .env; \
 		TRANSCRIPTION_API_TOKEN=$$(grep -E '^[[:space:]]*API_TOKEN=' services/transcription-service/.env 2>/dev/null | cut -d= -f2- | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$$//' || echo ""); \
-		echo "{\"sessionId\":\"debug-session\",\"runId\":\"run1\",\"hypothesisId\":\"A\",\"location\":\"Makefile:111\",\"message\":\"Syncing API key to .env (CPU)\",\"data\":{\"token_found\":$$([ -n \"$$TRANSCRIPTION_API_KEY\" ] && echo true || echo false),\"token_len\":$$(echo -n \"$$TRANSCRIPTION_API_TOKEN\" | wc -c)},\"timestamp\":$$(date +%s000)}" >> /home/dima/dev/.cursor/debug.log; \
 		if [ -n "$$TRANSCRIPTION_API_TOKEN" ]; then \
 			if grep -q "^REMOTE_TRANSCRIBER_API_KEY=" .env 2>/dev/null; then \
 				sed -i.bak "s|^REMOTE_TRANSCRIBER_API_KEY=.*|REMOTE_TRANSCRIBER_API_KEY=$$TRANSCRIPTION_API_TOKEN|" .env; \
 				rm -f .env.bak; \
-				echo "{\"sessionId\":\"debug-session\",\"runId\":\"run1\",\"hypothesisId\":\"A\",\"location\":\"Makefile:115\",\"message\":\"Updated existing REMOTE_TRANSCRIBER_API_KEY\",\"data\":{},\"timestamp\":$$(date +%s000)}" >> /home/dima/dev/.cursor/debug.log; \
 			else \
 				echo "REMOTE_TRANSCRIBER_API_KEY=$$TRANSCRIPTION_API_TOKEN" >> .env; \
-				echo "{\"sessionId\":\"debug-session\",\"runId\":\"run1\",\"hypothesisId\":\"A\",\"location\":\"Makefile:118\",\"message\":\"Added REMOTE_TRANSCRIBER_API_KEY to .env\",\"data\":{},\"timestamp\":$$(date +%s000)}" >> /home/dima/dev/.cursor/debug.log; \
 			fi; \
-			SYNCED_KEY=$$(grep -E '^[[:space:]]*REMOTE_TRANSCRIBER_API_KEY=' .env 2>/dev/null | cut -d= -f2- | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$$//' || echo ""); \
-			echo "{\"sessionId\":\"debug-session\",\"runId\":\"run1\",\"hypothesisId\":\"A\",\"location\":\"Makefile:121\",\"message\":\"Verified synced key in .env\",\"data\":{\"key_synced\":$$([ \"$$SYNCED_KEY\" = \"$$TRANSCRIPTION_API_TOKEN\" ] && echo true || echo false),\"synced_key_len\":$$(echo -n \"$$SYNCED_KEY\" | wc -c)},\"timestamp\":$$(date +%s000)}" >> /home/dima/dev/.cursor/debug.log; \
 			echo "*** Synced REMOTE_TRANSCRIBER_API_KEY from transcription-service/.env ***"; \
-		else \
-			echo "{\"sessionId\":\"debug-session\",\"runId\":\"run1\",\"hypothesisId\":\"A\",\"location\":\"Makefile:124\",\"message\":\"WARNING: No API_TOKEN found to sync\",\"data\":{},\"timestamp\":$$(date +%s000)}" >> /home/dima/dev/.cursor/debug.log; \
 		fi; \
 		echo "*** .env file created from env-example.cpu. Please review it. ***"; \
 	elif [ "$(TARGET)" = "gpu" ]; then \
@@ -168,7 +158,6 @@ endif
 			echo "WL_MAX_CLIENTS=" >> env-example.gpu; \
 		fi; \
 		cp env-example.gpu .env; \
-		TRANSCRIPTION_API_TOKEN=$$(grep -E '^[[:space:]]*API_TOKEN=' services/transcription-service/.env 2>/dev/null | cut -d= -f2- | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$$//' || echo ""); \
 		if [ -n "$$TRANSCRIPTION_API_TOKEN" ]; then \
 			if grep -q "^REMOTE_TRANSCRIBER_API_KEY=" .env 2>/dev/null; then \
 				sed -i.bak "s|^REMOTE_TRANSCRIBER_API_KEY=.*|REMOTE_TRANSCRIBER_API_KEY=$$TRANSCRIPTION_API_TOKEN|" .env; \
@@ -256,21 +245,14 @@ endif
 		fi; \
 		cp env-example.cpu .env; \
 		TRANSCRIPTION_API_TOKEN=$$(grep -E '^[[:space:]]*API_TOKEN=' services/transcription-service/.env 2>/dev/null | cut -d= -f2- | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$$//' || echo ""); \
-		echo "{\"sessionId\":\"debug-session\",\"runId\":\"run1\",\"hypothesisId\":\"A\",\"location\":\"Makefile:111\",\"message\":\"Syncing API key to .env (CPU)\",\"data\":{\"token_found\":$$([ -n \"$$TRANSCRIPTION_API_KEY\" ] && echo true || echo false),\"token_len\":$$(echo -n \"$$TRANSCRIPTION_API_TOKEN\" | wc -c)},\"timestamp\":$$(date +%s000)}" >> /home/dima/dev/.cursor/debug.log; \
 		if [ -n "$$TRANSCRIPTION_API_TOKEN" ]; then \
 			if grep -q "^REMOTE_TRANSCRIBER_API_KEY=" .env 2>/dev/null; then \
 				sed -i.bak "s|^REMOTE_TRANSCRIBER_API_KEY=.*|REMOTE_TRANSCRIBER_API_KEY=$$TRANSCRIPTION_API_TOKEN|" .env; \
 				rm -f .env.bak; \
-				echo "{\"sessionId\":\"debug-session\",\"runId\":\"run1\",\"hypothesisId\":\"A\",\"location\":\"Makefile:115\",\"message\":\"Updated existing REMOTE_TRANSCRIBER_API_KEY\",\"data\":{},\"timestamp\":$$(date +%s000)}" >> /home/dima/dev/.cursor/debug.log; \
 			else \
 				echo "REMOTE_TRANSCRIBER_API_KEY=$$TRANSCRIPTION_API_TOKEN" >> .env; \
-				echo "{\"sessionId\":\"debug-session\",\"runId\":\"run1\",\"hypothesisId\":\"A\",\"location\":\"Makefile:118\",\"message\":\"Added REMOTE_TRANSCRIBER_API_KEY to .env\",\"data\":{},\"timestamp\":$$(date +%s000)}" >> /home/dima/dev/.cursor/debug.log; \
 			fi; \
-			SYNCED_KEY=$$(grep -E '^[[:space:]]*REMOTE_TRANSCRIBER_API_KEY=' .env 2>/dev/null | cut -d= -f2- | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$$//' || echo ""); \
-			echo "{\"sessionId\":\"debug-session\",\"runId\":\"run1\",\"hypothesisId\":\"A\",\"location\":\"Makefile:121\",\"message\":\"Verified synced key in .env\",\"data\":{\"key_synced\":$$([ \"$$SYNCED_KEY\" = \"$$TRANSCRIPTION_API_TOKEN\" ] && echo true || echo false),\"synced_key_len\":$$(echo -n \"$$SYNCED_KEY\" | wc -c)},\"timestamp\":$$(date +%s000)}" >> /home/dima/dev/.cursor/debug.log; \
 			echo "*** Synced REMOTE_TRANSCRIBER_API_KEY from transcription-service/.env ***"; \
-		else \
-			echo "{\"sessionId\":\"debug-session\",\"runId\":\"run1\",\"hypothesisId\":\"A\",\"location\":\"Makefile:124\",\"message\":\"WARNING: No API_TOKEN found to sync\",\"data\":{},\"timestamp\":$$(date +%s000)}" >> /home/dima/dev/.cursor/debug.log; \
 		fi; \
 		echo "*** .env file created from env-example.cpu. Please review it. ***"; \
 	elif [ "$(TARGET)" = "gpu" ]; then \
@@ -302,7 +284,132 @@ endif
 			echo "WL_MAX_CLIENTS=" >> env-example.gpu; \
 		fi; \
 		cp env-example.gpu .env; \
+		if [ -n "$$TRANSCRIPTION_API_TOKEN" ]; then \
+			if grep -q "^REMOTE_TRANSCRIBER_API_KEY=" .env 2>/dev/null; then \
+				sed -i.bak "s|^REMOTE_TRANSCRIBER_API_KEY=.*|REMOTE_TRANSCRIBER_API_KEY=$$TRANSCRIPTION_API_TOKEN|" .env; \
+				rm -f .env.bak; \
+			else \
+				echo "REMOTE_TRANSCRIBER_API_KEY=$$TRANSCRIPTION_API_TOKEN" >> .env; \
+			fi; \
+			echo "*** Synced REMOTE_TRANSCRIBER_API_KEY from transcription-service/.env ***"; \
+		fi; \
+		echo "*** .env file created from env-example.gpu. Please review it. ***"; \
+	elif [ "$(TARGET)" = "remote" ] || [ "$(TARGET)" = "provider" ]; then \
+		if [ ! -f env-example.remote ]; then \
+			echo "env-example.remote not found. Creating default one."; \
+			echo "ADMIN_API_TOKEN=token" > env-example.remote; \
+			echo "LANGUAGE_DETECTION_SEGMENTS=10" >> env-example.remote; \
+			echo "VAD_FILTER_THRESHOLD=0.5" >> env-example.remote; \
+			echo "WHISPER_MODEL_SIZE=medium" >> env-example.remote; \
+			echo "DEVICE_TYPE=remote" >> env-example.remote; \
+			echo "BOT_IMAGE_NAME=vexa-bot:dev" >> env-example.remote; \
+			echo "# WhisperLive Configuration" >> env-example.remote; \
+			echo "WL_MAX_CLIENTS=10" >> env-example.remote; \
+			echo "# Remote Transcriber API Configuration" >> env-example.remote; \
+			echo "REMOTE_TRANSCRIBER_URL=https://audio-turbo.api.fireworks.ai/v1/audio/transcriptions" >> env-example.remote; \
+			echo "REMOTE_TRANSCRIBER_API_KEY=your_api_key_here" >> env-example.remote; \
+			echo "REMOTE_TRANSCRIBER_MODEL=whisper-v3-turbo" >> env-example.remote; \
+			echo "REMOTE_TRANSCRIBER_TEMPERATURE=0" >> env-example.remote; \
+			echo "REMOTE_TRANSCRIBER_VAD_MODEL=silero" >> env-example.remote; \
+			echo "# Exposed Host Ports" >> env-example.remote; \
+			echo "API_GATEWAY_HOST_PORT=8056" >> env-example.remote; \
+			echo "ADMIN_API_HOST_PORT=8057" >> env-example.remote; \
+			echo "TRANSCRIPTION_COLLECTOR_HOST_PORT=8123" >> env-example.remote; \
+			echo "POSTGRES_HOST_PORT=5438" >> env-example.remote; \
+			echo "# Remote Database Configuration" >> env-example.remote; \
+			echo "# Set REMOTE_DB=true to use remote PostgreSQL instead of local Docker postgres" >> env-example.remote; \
+			echo "# When REMOTE_DB=true: Uncomment and set the remote database credentials below" >> env-example.remote; \
+			echo "REMOTE_DB=false" >> env-example.remote; \
+			echo "# DB_HOST=your-remote-db-host" >> env-example.remote; \
+			echo "# DB_PORT=5432" >> env-example.remote; \
+			echo "# DB_NAME=your-db-name" >> env-example.remote; \
+			echo "# DB_USER=your-db-user" >> env-example.remote; \
+			echo "# DB_PASSWORD=your-db-password" >> env-example.remote; \
+		fi; \
+		cp env-example.remote .env; \
+		echo "*** .env file created from env-example.remote. Please review it. ***"; \
+		echo "*** IMPORTANT: Set REMOTE_TRANSCRIBER_API_KEY in .env file with your API key. ***"; \
+	else \
+		echo "Error: TARGET must be 'cpu', 'gpu', 'remote', or 'provider'. Usage: make env TARGET=<cpu|gpu|remote|provider>"; \
+		exit 1; \
+	fi
+
+# Force create .env file from example (overwrite existing)
+force-env: setup-transcription-service-env
+ifndef TARGET
+	$(info TARGET not set. Defaulting to cpu. Use 'make force-env TARGET=cpu' or 'make force-env TARGET=gpu' or 'make force-env TARGET=remote')
+	$(eval TARGET := cpu)
+endif
+	@echo "---> Creating .env file for TARGET=$(TARGET) (forcing overwrite)..."
+	@if [ "$(TARGET)" = "cpu" ]; then \
+		if [ ! -f env-example.cpu ]; then \
+			echo "env-example.cpu not found. Creating default one."; \
+			echo "ADMIN_API_TOKEN=token" > env-example.cpu; \
+			echo "LANGUAGE_DETECTION_SEGMENTS=10" >> env-example.cpu; \
+			echo "VAD_FILTER_THRESHOLD=0.5" >> env-example.cpu; \
+			echo "DEVICE_TYPE=remote" >> env-example.cpu; \
+			echo "BOT_IMAGE_NAME=vexa-bot:dev" >> env-example.cpu; \
+			echo "# Remote Transcriber API Configuration" >> env-example.cpu; \
+			echo "REMOTE_TRANSCRIBER_URL=http://transcription-lb-cpu:80/v1/audio/transcriptions" >> env-example.cpu; \
+			TRANSCRIPTION_API_TOKEN=$$(grep -E '^[[:space:]]*API_TOKEN=' services/transcription-service/.env 2>/dev/null | cut -d= -f2- | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$$//' || echo ""); \
+			if [ -n "$$TRANSCRIPTION_API_TOKEN" ]; then \
+				echo "REMOTE_TRANSCRIBER_API_KEY=$$TRANSCRIPTION_API_TOKEN" >> env-example.cpu; \
+			else \
+				echo "REMOTE_TRANSCRIBER_API_KEY=" >> env-example.cpu; \
+			fi; \
+			echo "# Exposed Host Ports" >> env-example.cpu; \
+			echo "API_GATEWAY_HOST_PORT=8056" >> env-example.cpu; \
+			echo "ADMIN_API_HOST_PORT=8057" >> env-example.cpu; \
+			echo "TRANSCRIPTION_COLLECTOR_HOST_PORT=8123" >> env-example.cpu; \
+			echo "POSTGRES_HOST_PORT=5438" >> env-example.cpu; \
+			echo "# Remote Database Configuration" >> env-example.cpu; \
+			echo "# Set REMOTE_DB=true to use remote PostgreSQL instead of local Docker postgres" >> env-example.cpu; \
+			echo "REMOTE_DB=false" >> env-example.cpu; \
+			echo "# Docker-compose compatibility (not used in remote mode)" >> env-example.cpu; \
+			echo "WHISPER_MODEL_SIZE=" >> env-example.cpu; \
+			echo "WL_MAX_CLIENTS=" >> env-example.cpu; \
+		fi; \
+		cp env-example.cpu .env; \
 		TRANSCRIPTION_API_TOKEN=$$(grep -E '^[[:space:]]*API_TOKEN=' services/transcription-service/.env 2>/dev/null | cut -d= -f2- | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$$//' || echo ""); \
+		if [ -n "$$TRANSCRIPTION_API_TOKEN" ]; then \
+			if grep -q "^REMOTE_TRANSCRIBER_API_KEY=" .env 2>/dev/null; then \
+				sed -i.bak "s|^REMOTE_TRANSCRIBER_API_KEY=.*|REMOTE_TRANSCRIBER_API_KEY=$$TRANSCRIPTION_API_TOKEN|" .env; \
+				rm -f .env.bak; \
+			else \
+				echo "REMOTE_TRANSCRIBER_API_KEY=$$TRANSCRIPTION_API_TOKEN" >> .env; \
+			fi; \
+			echo "*** Synced REMOTE_TRANSCRIBER_API_KEY from transcription-service/.env ***"; \
+		fi; \
+		echo "*** .env file created from env-example.cpu. Please review it. ***"; \
+	elif [ "$(TARGET)" = "gpu" ]; then \
+		if [ ! -f env-example.gpu ]; then \
+			echo "env-example.gpu not found. Creating default one."; \
+			echo "ADMIN_API_TOKEN=token" > env-example.gpu; \
+			echo "LANGUAGE_DETECTION_SEGMENTS=10" >> env-example.gpu; \
+			echo "VAD_FILTER_THRESHOLD=0.5" >> env-example.gpu; \
+			echo "DEVICE_TYPE=remote" >> env-example.gpu; \
+			echo "BOT_IMAGE_NAME=vexa-bot:dev" >> env-example.gpu; \
+			echo "# Remote Transcriber API Configuration" >> env-example.gpu; \
+			echo "REMOTE_TRANSCRIBER_URL=http://transcription-lb:80/v1/audio/transcriptions" >> env-example.gpu; \
+			TRANSCRIPTION_API_TOKEN=$$(grep -E '^[[:space:]]*API_TOKEN=' services/transcription-service/.env 2>/dev/null | cut -d= -f2- | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$$//' || echo ""); \
+			if [ -n "$$TRANSCRIPTION_API_TOKEN" ]; then \
+				echo "REMOTE_TRANSCRIBER_API_KEY=$$TRANSCRIPTION_API_TOKEN" >> env-example.gpu; \
+			else \
+				echo "REMOTE_TRANSCRIBER_API_KEY=" >> env-example.gpu; \
+			fi; \
+			echo "# Exposed Host Ports" >> env-example.gpu; \
+			echo "API_GATEWAY_HOST_PORT=8056" >> env-example.gpu; \
+			echo "ADMIN_API_HOST_PORT=8057" >> env-example.gpu; \
+			echo "TRANSCRIPTION_COLLECTOR_HOST_PORT=8123" >> env-example.gpu; \
+			echo "POSTGRES_HOST_PORT=5438" >> env-example.gpu; \
+			echo "# Remote Database Configuration" >> env-example.gpu; \
+			echo "# Set REMOTE_DB=true to use remote PostgreSQL instead of local Docker postgres" >> env-example.gpu; \
+			echo "REMOTE_DB=false" >> env-example.gpu; \
+			echo "# Docker-compose compatibility (not used in remote mode)" >> env-example.gpu; \
+			echo "WHISPER_MODEL_SIZE=" >> env-example.gpu; \
+			echo "WL_MAX_CLIENTS=" >> env-example.gpu; \
+		fi; \
+		cp env-example.gpu .env; \
 		if [ -n "$$TRANSCRIPTION_API_TOKEN" ]; then \
 			if grep -q "^REMOTE_TRANSCRIBER_API_KEY=" .env 2>/dev/null; then \
 				sed -i.bak "s|^REMOTE_TRANSCRIBER_API_KEY=.*|REMOTE_TRANSCRIBER_API_KEY=$$TRANSCRIPTION_API_TOKEN|" .env; \
@@ -392,18 +499,14 @@ build-bot-image: check_docker
 # Build transcription-service based on TARGET
 build-transcription-service: check_docker
 	@echo "---> Building transcription-service..."
-	@echo "{\"sessionId\":\"debug-session\",\"runId\":\"run1\",\"hypothesisId\":\"B\",\"location\":\"Makefile:304\",\"message\":\"build-transcription-service started\",\"data\":{\"target\":\"$(TARGET)\"},\"timestamp\":$$(date +%s000)}" >> /home/dima/dev/.cursor/debug.log
 	@if [ "$(TARGET)" = "cpu" ]; then \
 		echo "---> Building transcription-service in CPU mode..."; \
-		echo "{\"sessionId\":\"debug-session\",\"runId\":\"run1\",\"hypothesisId\":\"B\",\"location\":\"Makefile:307\",\"message\":\"Building transcription-service CPU mode\",\"data\":{},\"timestamp\":$$(date +%s000)}" >> /home/dima/dev/.cursor/debug.log; \
 		cd services/transcription-service && docker compose -f docker-compose.cpu.yml build; \
 	elif [ "$(TARGET)" = "gpu" ]; then \
 		echo "---> Building transcription-service in GPU mode..."; \
-		echo "{\"sessionId\":\"debug-session\",\"runId\":\"run1\",\"hypothesisId\":\"B\",\"location\":\"Makefile:311\",\"message\":\"Building transcription-service GPU mode\",\"data\":{},\"timestamp\":$$(date +%s000)}" >> /home/dima/dev/.cursor/debug.log; \
 		cd services/transcription-service && docker compose build; \
 	else \
 		echo "---> TARGET not set or invalid. Skipping transcription-service build."; \
-		echo "{\"sessionId\":\"debug-session\",\"runId\":\"run1\",\"hypothesisId\":\"B\",\"location\":\"Makefile:314\",\"message\":\"Skipping transcription-service build (invalid TARGET)\",\"data\":{},\"timestamp\":$$(date +%s000)}" >> /home/dima/dev/.cursor/debug.log; \
 	fi
 
 # Build Docker Compose service images
@@ -434,20 +537,14 @@ build: check_docker build-bot-image build-transcription-service
 # Start transcription-service based on TARGET
 up-transcription-service: check_docker
 	@echo "---> Starting transcription-service..."
-	@echo "{\"sessionId\":\"debug-session\",\"runId\":\"run1\",\"hypothesisId\":\"B\",\"location\":\"Makefile:342\",\"message\":\"up-transcription-service started\",\"data\":{\"target\":\"$(TARGET)\"},\"timestamp\":$$(date +%s000)}" >> /home/dima/dev/.cursor/debug.log
 	@if [ "$(TARGET)" = "cpu" ]; then \
 		echo "---> Starting transcription-service in CPU mode..."; \
-		echo "{\"sessionId\":\"debug-session\",\"runId\":\"run1\",\"hypothesisId\":\"B\",\"location\":\"Makefile:345\",\"message\":\"Starting transcription-service CPU mode\",\"data\":{},\"timestamp\":$$(date +%s000)}" >> /home/dima/dev/.cursor/debug.log; \
 		cd services/transcription-service && docker compose -f docker-compose.cpu.yml up -d; \
-		echo "{\"sessionId\":\"debug-session\",\"runId\":\"run1\",\"hypothesisId\":\"B\",\"location\":\"Makefile:347\",\"message\":\"transcription-service CPU started\",\"data\":{},\"timestamp\":$$(date +%s000)}" >> /home/dima/dev/.cursor/debug.log; \
 	elif [ "$(TARGET)" = "gpu" ]; then \
 		echo "---> Starting transcription-service in GPU mode..."; \
-		echo "{\"sessionId\":\"debug-session\",\"runId\":\"run1\",\"hypothesisId\":\"B\",\"location\":\"Makefile:350\",\"message\":\"Starting transcription-service GPU mode\",\"data\":{},\"timestamp\":$$(date +%s000)}" >> /home/dima/dev/.cursor/debug.log; \
 		cd services/transcription-service && docker compose up -d; \
-		echo "{\"sessionId\":\"debug-session\",\"runId\":\"run1\",\"hypothesisId\":\"B\",\"location\":\"Makefile:352\",\"message\":\"transcription-service GPU started\",\"data\":{},\"timestamp\":$$(date +%s000)}" >> /home/dima/dev/.cursor/debug.log; \
 	else \
 		echo "---> TARGET not set or invalid. Skipping transcription-service."; \
-		echo "{\"sessionId\":\"debug-session\",\"runId\":\"run1\",\"hypothesisId\":\"B\",\"location\":\"Makefile:355\",\"message\":\"Skipping transcription-service (invalid TARGET)\",\"data\":{},\"timestamp\":$$(date +%s000)}" >> /home/dima/dev/.cursor/debug.log; \
 	fi
 
 # Stop transcription-service (handles both CPU and GPU modes)
